@@ -1,0 +1,1260 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Generator Kalender Cetak</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600;700;800&family=Source+Sans+3:wght@400;500;600;700&family=Young+Serif&display=swap">
+<style>
+/* ---------- Token aplikasi (terang / gelap) ---------- */
+:root{
+  --bg:#f1f4f8;--panel:#ffffff;--panel2:#f6f8fb;--ink:#14202e;--muted:#58667a;--line:#dce2ec;
+  --accent:#0b6b68;--accent-ink:#ffffff;--accent-soft:#dff0ef;--danger:#b3261e;
+  --warn-bg:#fff3d6;--warn-ink:#5e3f00;--stage:#d6dce6;
+  --shadow:0 1px 2px rgba(20,32,46,.10),0 10px 28px rgba(20,32,46,.16);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0d141e;--panel:#141e2c;--panel2:#192536;--ink:#e8eef6;--muted:#9aa9bd;--line:#26354a;
+    --accent:#3cc1b6;--accent-ink:#04201e;--accent-soft:#12302f;--danger:#ff8a80;
+    --warn-bg:#3a2d10;--warn-ink:#ffdf9e;--stage:#080d14;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 28px rgba(0,0,0,.5);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0d141e;--panel:#141e2c;--panel2:#192536;--ink:#e8eef6;--muted:#9aa9bd;--line:#26354a;
+  --accent:#3cc1b6;--accent-ink:#04201e;--accent-soft:#12302f;--danger:#ff8a80;
+  --warn-bg:#3a2d10;--warn-ink:#ffdf9e;--stage:#080d14;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 28px rgba(0,0,0,.5);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+.wrap{max-width:1560px;margin:0 auto;padding-block:14px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+:is(input,select,textarea,button,summary,a):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* ---------- Bilah atas ---------- */
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:4px 0 16px}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.mark{width:42px;height:42px;border-radius:11px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;flex:none}
+.b1{font:600 11px/1 'Inter',sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+h1{font:800 23px/1.1 'Bricolage Grotesque','Inter',system-ui,sans-serif;margin:4px 0 0;letter-spacing:-.01em}
+.top p{margin:0;color:var(--muted);font-size:13px;max-width:52ch}
+
+.mobtabs{display:none;gap:6px;margin-bottom:12px}
+.mobtabs button{flex:1}
+
+.app{display:grid;grid-template-columns:minmax(300px,380px) minmax(0,1fr);gap:18px;align-items:start}
+
+/* ---------- Panel pengaturan ---------- */
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow-y:auto;min-width:0}
+details.sec{border-bottom:1px solid var(--line)}
+details.sec:last-child{border-bottom:0}
+details.sec>summary{list-style:none;cursor:pointer;padding:14px 16px;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:10px}
+details.sec>summary::-webkit-details-marker{display:none}
+details.sec>summary::after{content:"";width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .15s;flex:none;margin-right:2px}
+details.sec[open]>summary::after{transform:rotate(-135deg)}
+.sec-body{padding:2px 16px 18px;display:grid;gap:14px}
+.cnt{font-weight:600;font-size:12px;color:var(--accent);background:var(--accent-soft);border-radius:20px;padding:1px 9px;margin-left:auto}
+.f{display:grid;gap:5px;font-size:12px;font-weight:600;color:var(--muted);min-width:0}
+.f>span.h{letter-spacing:.02em}
+input[type=text],input[type=number],select,textarea{width:100%;font:inherit;font-size:14px;color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:8px 10px;min-height:38px;min-width:0}
+textarea{resize:vertical;line-height:1.4}
+input[type=color]{width:100%;height:38px;border:1px solid var(--line);border-radius:9px;background:var(--panel2);padding:3px;cursor:pointer}
+input[type=range]{width:100%;accent-color:var(--accent);height:28px;margin:0}
+input[type=file]{font:inherit;font-size:12.5px;color:var(--muted);width:100%}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row3{display:grid;grid-template-columns:76px 1fr 90px;gap:8px}
+.hint{font-size:12px;color:var(--muted);margin:0}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px}
+.seg label{position:relative;text-align:center;font-size:13px;font-weight:600;color:var(--muted);padding:7px 6px;border-radius:7px;cursor:pointer;white-space:nowrap}
+.seg input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.seg label:has(input:checked){background:var(--accent);color:var(--accent-ink)}
+.seg label:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+.sw{display:flex;align-items:flex-start;gap:10px;font-size:13.5px;cursor:pointer;line-height:1.35}
+.sw input{appearance:none;-webkit-appearance:none;width:36px;height:20px;border-radius:20px;background:var(--line);position:relative;flex:none;margin:1px 0 0;cursor:pointer;transition:background .15s}
+.sw input::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .15s;box-shadow:0 1px 2px rgba(0,0,0,.3)}
+.sw input:checked{background:var(--accent)}
+.sw input:checked::after{transform:translateX(16px)}
+.sw small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.btn{font:inherit;font-weight:600;font-size:13.5px;border-radius:10px;padding:8px 14px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;min-height:38px}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:transparent}
+.btn.primary:hover{filter:brightness(1.06)}
+.btn.sm{padding:4px 10px;min-height:30px;font-size:12.5px}
+.btn.danger{color:var(--danger)}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font:inherit;font-size:12.5px;font-weight:600;padding:4px 11px;border-radius:20px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:transparent}
+.tgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tsw{border:2px solid var(--line);border-radius:10px;padding:6px;background:var(--panel2);cursor:pointer;display:grid;gap:5px;font:inherit;font-size:12px;font-weight:600;color:var(--ink);text-align:left;min-width:0}
+.tsw[aria-checked=true]{border-color:var(--accent)}
+.tsw i{display:block;height:20px;border-radius:6px}
+.status{display:flex;gap:8px;align-items:flex-start;border-radius:10px;padding:9px 11px;font-size:12.5px;background:var(--accent-soft);color:var(--ink)}
+.status.est{background:var(--warn-bg);color:var(--warn-ink)}
+.status b{display:block}
+.hol-list{display:grid;gap:4px;font-size:12.5px;max-height:220px;overflow:auto;margin:0;padding:0;list-style:none}
+.hol-list li{display:grid;grid-template-columns:62px minmax(0,1fr);gap:8px}
+.hol-list b{font-variant-numeric:tabular-nums}
+.k-libur{color:#c4161c}.k-cuti{color:#b36200}.k-islam{color:var(--accent)}.k-pn{color:var(--muted)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .k-libur{color:#ff8a80}:root:not([data-theme="light"]) .k-cuti{color:#ffb454}}
+:root[data-theme="dark"] .k-libur{color:#ff8a80}:root[data-theme="dark"] .k-cuti{color:#ffb454}
+
+/* ---------- Catatan tanggal ---------- */
+.elist{display:grid;gap:6px;max-height:280px;overflow:auto;margin:0;padding:0;list-style:none}
+.erow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:7px 9px;font-size:13px}
+.edate{font-weight:700;min-width:48px;font-variant-numeric:tabular-nums}
+.ename{font-weight:600;overflow-wrap:anywhere}
+.emeta{color:var(--muted);font-size:11.5px;font-weight:500}
+.eact{display:flex;gap:4px}
+.badge{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;border-radius:6px;padding:1px 6px;background:var(--warn-bg);color:var(--warn-ink);margin-left:6px;vertical-align:1px}
+.msg{font-size:12.5px;min-height:1.2em;margin:0;color:var(--muted)}
+.msg.err{color:var(--danger);font-weight:600}
+.empty{font-size:13px;color:var(--muted);background:var(--panel2);border:1px dashed var(--line);border-radius:9px;padding:12px;text-align:center}
+
+/* ---------- Area pratinjau ---------- */
+.view{min-width:0}
+.viewbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.tabs{display:flex;gap:4px;overflow-x:auto;max-width:100%;padding:2px 2px 6px;scrollbar-width:thin}
+.tab{font:inherit;font-size:12.5px;font-weight:600;padding:5px 11px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer;white-space:nowrap}
+.tab[aria-selected=true]{background:var(--accent);color:var(--accent-ink);border-color:transparent}
+.warn,.notice{border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:10px}
+.warn{background:var(--warn-bg);color:var(--warn-ink)}
+.notice{background:var(--accent-soft);color:var(--ink)}
+.stagewrap{background:var(--stage);border-radius:14px;padding:18px 12px;overflow:hidden;position:relative;min-height:320px}
+.howto{margin-top:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.howto summary{cursor:pointer;padding:12px 16px;font-weight:700}
+.howto ul{margin:0;padding:0 18px 14px 34px;display:grid;gap:5px;font-size:13px;color:var(--muted)}
+.howto li b{color:var(--ink)}
+.credit{margin-top:14px;font-size:12px;color:var(--muted);text-align:center}
+
+/*SHEET*/
+.stage{--s:1;--pw:297mm;--ph:210mm;--z:1;position:relative;display:flex;flex-direction:column;align-items:center;gap:16px;
+  --fw-d:700;--fw-h:800}
+.f-modern{--f-disp:'Bricolage Grotesque','Inter',system-ui,sans-serif;--f-body:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+.f-klasik{--f-disp:'Young Serif',Georgia,'Times New Roman',serif;--f-body:'Source Sans 3','Segoe UI',system-ui,sans-serif;--fw-d:400;--fw-h:400}
+.f-tegas{--f-disp:'Barlow Condensed','Arial Narrow',Impact,sans-serif;--f-body:'Barlow','Segoe UI',system-ui,sans-serif}
+.sheet{--u:calc(var(--s)*1mm);position:relative;flex:none;width:var(--pw);height:var(--ph);background:var(--c-paper);color:var(--c-ink);
+  font-family:var(--f-body);overflow:hidden;zoom:var(--z);box-shadow:var(--shadow);
+  -webkit-print-color-adjust:exact;print-color-adjust:exact;font-variant-numeric:tabular-nums;line-height:1.2}
+.stage .sheet:not(.active){position:absolute;left:-300vw;top:0;visibility:hidden}
+.sheet h2,.sheet h3,.sheet p,.sheet ul{margin:0}
+.sheet *{box-sizing:border-box}
+
+/* --- Bulanan --- */
+.mo{padding:calc(var(--u)*9) calc(var(--u)*10) calc(var(--u)*7);display:grid;gap:calc(var(--u)*4);grid-template-columns:minmax(0,1fr) calc(var(--u)*62);grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"head head" "cal side" "foot foot"}
+.mo.portrait{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto;grid-template-areas:"head" "cal" "side" "foot"}
+.mo .head{grid-area:head}
+.mo .cal{grid-area:cal}
+.mo .side{grid-area:side}
+.mo .foot{grid-area:foot}
+.head{display:flex;align-items:center;justify-content:space-between;gap:calc(var(--u)*6);padding:calc(var(--u)*4) calc(var(--u)*7);border-radius:calc(var(--u)*3);background:var(--c-primary);color:var(--c-on)}
+.head .ht{display:flex;align-items:baseline;gap:calc(var(--u)*4);min-width:0}
+.head h2{font:var(--fw-h) calc(var(--u)*17)/1 var(--f-disp);letter-spacing:-0.01em}
+.head .yr{font:500 calc(var(--u)*11)/1 var(--f-disp);opacity:0.72}
+.head .hh{text-align:right;display:grid;gap:calc(var(--u)*1.2);min-width:0}
+.head .hh small{font-size:calc(var(--u)*2.2);letter-spacing:0.22em;text-transform:uppercase;opacity:0.75}
+.head .hh b{font:600 calc(var(--u)*4.3)/1.15 var(--f-body)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:auto repeat(var(--rows),minmax(0,1fr));border-top:calc(var(--u)*0.25) solid var(--c-line);border-left:calc(var(--u)*0.25) solid var(--c-line);border-radius:calc(var(--u)*2);overflow:hidden;min-height:0}
+.wd{font:600 calc(var(--u)*2.6)/1 var(--f-body);letter-spacing:0.14em;text-transform:uppercase;padding:calc(var(--u)*2) 0;text-align:center;background:var(--c-soft);color:var(--c-primary);border-right:calc(var(--u)*0.25) solid var(--c-line);border-bottom:calc(var(--u)*0.25) solid var(--c-line)}
+.wd.sun{color:var(--c-red)}
+.cell{position:relative;min-width:0;min-height:0;overflow:hidden;padding:calc(var(--u)*1.6) calc(var(--u)*1.8);border-right:calc(var(--u)*0.25) solid var(--c-line);border-bottom:calc(var(--u)*0.25) solid var(--c-line);display:flex;flex-direction:column;gap:calc(var(--u)*0.6)}
+.cell.e{background:var(--c-soft);opacity:0.55}
+.dn{font:var(--fw-d) calc(var(--u)*8.4)/1 var(--f-disp);color:var(--c-ink);letter-spacing:-0.01em}
+.cell.red .dn{color:var(--c-red)}
+.cell.cuti .dn{color:var(--c-cuti)}
+.cell .hj{position:absolute;top:calc(var(--u)*1.8);right:calc(var(--u)*2);font:500 calc(var(--u)*2.5)/1 var(--f-body);color:var(--c-muted);text-align:right;white-space:nowrap}
+.cell .hj.f1{font-weight:700;color:var(--c-accent)}
+.cell .pas{font:500 calc(var(--u)*2.1)/1 var(--f-body);letter-spacing:0.05em;color:var(--c-muted)}
+.lbl{list-style:none;padding:0;display:flex;flex-direction:column;gap:calc(var(--u)*0.5);font-size:calc(var(--u)*2.25);line-height:1.15;margin-top:calc(var(--u)*0.6);min-height:0}
+.lbl li{display:block;overflow-wrap:anywhere}
+.lbl li.more{color:var(--c-muted);font-style:italic}
+.lbl .b-bday,.lbl .b-anniv,.lbl .b-event{font-size:calc(var(--u)*3);line-height:1.15;font-weight:700;color:var(--c-primary);padding-left:calc(var(--u)*3.6)}
+.lbl .b-bday::before,.lbl .b-anniv::before,.lbl .b-event::before{width:calc(var(--u)*2.2);height:calc(var(--u)*2.2);top:0.2em}
+.cell.note{background:color-mix(in srgb,var(--c-accent) 12%,var(--c-paper))}
+.cell.note .dn{text-decoration:underline;text-decoration-color:var(--c-accent);text-decoration-thickness:calc(var(--u)*0.7);text-underline-offset:calc(var(--u)*1.1)}
+.t-libur{color:var(--c-red);font-weight:600}
+.t-cuti{color:var(--c-cuti);font-weight:600}
+.t-islam{color:var(--c-accent);font-weight:600}
+.t-pn{color:var(--c-muted)}
+.b-bday,.b-anniv,.b-event{position:relative;padding-left:calc(var(--u)*2.9);font-weight:600}
+.b-bday::before,.b-anniv::before,.b-event::before{content:"";position:absolute;left:0;top:0.28em;width:calc(var(--u)*1.7);height:calc(var(--u)*1.7)}
+.b-bday::before{border-radius:50%;background:var(--c-accent)}
+.b-anniv::before{border-radius:50%;border:calc(var(--u)*0.4) solid var(--c-accent)}
+.b-event::before{background:var(--c-primary);transform:rotate(45deg) scale(0.85)}
+.side{display:grid;grid-template-rows:auto auto auto minmax(0,1fr);gap:calc(var(--u)*3.4);min-height:0;overflow:hidden}
+.mo.portrait .side{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:minmax(0,1fr);height:calc(var(--u)*54);gap:calc(var(--u)*5)}
+.minis{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*3.4)}
+.box{min-width:0;min-height:0}
+.box h3{font:700 calc(var(--u)*2.4)/1 var(--f-body);letter-spacing:0.16em;text-transform:uppercase;color:var(--c-primary);padding-bottom:calc(var(--u)*1.3);margin-bottom:calc(var(--u)*1.7);border-bottom:calc(var(--u)*0.3) solid var(--c-line)}
+.lst{list-style:none;padding:0;display:grid;gap:calc(var(--u)*1.1);font-size:calc(var(--u)*2.55);line-height:1.2}
+.lst li{display:grid;grid-template-columns:calc(var(--u)*8.5) minmax(0,1fr);gap:calc(var(--u)*1.4)}
+.lst .dd{font-weight:700;color:var(--c-ink)}
+.lst .b-bday,.lst .b-anniv,.lst .b-event{padding-left:calc(var(--u)*2.9)}
+.notes{display:flex;flex-direction:column;min-height:0}
+.notes .ln{flex:1;min-height:0;background:repeating-linear-gradient(to bottom,transparent 0,transparent calc(var(--u)*6.3),var(--c-line) calc(var(--u)*6.3),var(--c-line) calc(var(--u)*6.6))}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:calc(var(--u)*6);font-size:calc(var(--u)*2.3);color:var(--c-muted);letter-spacing:0.05em}
+.foot .fl{font-weight:600;letter-spacing:0.12em;text-transform:uppercase}
+.legend{display:flex;gap:calc(var(--u)*4);flex-wrap:wrap;justify-content:flex-end}
+.lg{display:inline-flex;align-items:center;gap:calc(var(--u)*1.3)}
+.lg i{display:block;width:calc(var(--u)*1.8);height:calc(var(--u)*1.8);border-radius:50%}
+.d-libur{background:var(--c-red)}.d-cuti{background:var(--c-cuti)}.d-islam{background:var(--c-accent)}.d-bday{background:var(--c-primary)}
+
+/* --- Kalender mini --- */
+.mini{min-width:0}
+.mini .mt{display:flex;justify-content:space-between;align-items:baseline;gap:calc(var(--u)*2);margin-bottom:calc(var(--u)*1.3)}
+.mini .mt b{font:var(--fw-d) calc(var(--u)*3.1)/1 var(--f-disp);color:var(--c-primary)}
+.mini .mt small{font:500 calc(var(--u)*2)/1 var(--f-body);color:var(--c-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mg{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:calc(var(--u)*2.35);line-height:1}
+.mg span{padding:calc(var(--u)*0.62) 0;position:relative}
+.mg .h{font-weight:700;color:var(--c-muted);font-size:calc(var(--u)*1.9);padding-bottom:calc(var(--u)*0.9)}
+.mg .r{color:var(--c-red);font-weight:700}
+.mg .c{color:var(--c-cuti);font-weight:700}
+.mg .m::after{content:"";position:absolute;left:50%;bottom:calc(var(--u)*-0.05);width:calc(var(--u)*0.95);height:calc(var(--u)*0.95);margin-left:calc(var(--u)*-0.475);border-radius:50%;background:var(--c-accent)}
+.mini.big .mt b{font-size:calc(var(--u)*4.4)}
+.mini.big .mt small{font-size:calc(var(--u)*2.5)}
+.mini.big .mg{font-size:calc(var(--u)*2.9)}
+.mini.big .mg .h{font-size:calc(var(--u)*2.3);padding-bottom:calc(var(--u)*0.6)}
+.mini.big .mg span{padding:calc(var(--u)*0.5) 0}
+
+/* --- Tahunan --- */
+.yr-sheet{padding:calc(var(--u)*9) calc(var(--u)*10) calc(var(--u)*7);display:grid;gap:calc(var(--u)*4.5);grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto}
+.yhead{display:flex;align-items:center;justify-content:space-between;gap:calc(var(--u)*6);padding:calc(var(--u)*3.6) calc(var(--u)*8);border-radius:calc(var(--u)*3);background:var(--c-primary);color:var(--c-on)}
+.yhead .y{font:var(--fw-h) calc(var(--u)*19)/1 var(--f-disp);letter-spacing:-0.01em}
+.yhead .t{text-align:right;display:grid;gap:calc(var(--u)*1.4);min-width:0}
+.yhead .t b{font:var(--fw-d) calc(var(--u)*5.2)/1.1 var(--f-disp)}
+.yhead .t span{font-size:calc(var(--u)*2.9);opacity:0.82}
+.ymonths{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(3,auto);gap:calc(var(--u)*3) calc(var(--u)*8);min-height:0;align-content:space-between;align-items:start}
+.yr-sheet.portrait .ymonths{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(4,auto)}
+.ylists{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:calc(var(--u)*8);height:calc(var(--u)*44);min-height:0;overflow:hidden}
+.yr-sheet.portrait .ylists{height:calc(var(--u)*64)}
+.ylists.one{grid-template-columns:minmax(0,1fr)}
+.ybox{display:flex;flex-direction:column;min-height:0;min-width:0}
+.ybox ul{flex:1;min-height:0;list-style:none;padding:0;columns:3;column-gap:calc(var(--u)*6);column-fill:auto;font-size:calc(var(--u)*2.4);line-height:1.2}
+.yr-sheet.portrait .ybox ul{columns:2}
+.ybox.mine ul{columns:1}
+.ybox li{break-inside:avoid;display:grid;grid-template-columns:calc(var(--u)*10) minmax(0,1fr);gap:calc(var(--u)*1.2);padding-bottom:calc(var(--u)*0.95)}
+.ybox li b{font-weight:700;color:var(--c-ink)}
+
+/* --- Sampul --- */
+.cv{padding:calc(var(--u)*10)}
+.cv .panel2{position:relative;height:100%;border-radius:calc(var(--u)*5);overflow:hidden;background:var(--c-primary);color:var(--c-on);display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:calc(var(--u)*11) calc(var(--u)*12);isolation:isolate}
+.cv .panel2.photo{background:var(--c-primary)}
+.phimg{position:absolute;inset:0;width:100%;height:100%;z-index:-2;display:block;max-width:none}
+.cv .panel2.photo::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,color-mix(in srgb,var(--c-primary) var(--sh-t,28%),transparent) 0%,color-mix(in srgb,var(--c-primary) var(--sh-b,92%),transparent) 100%)}
+.cv .ctop{display:flex;align-items:center;justify-content:space-between;gap:calc(var(--u)*6)}
+.cv .panel2.photo .ctop{align-items:flex-start}
+.cv .ctr{display:grid;justify-items:end;gap:calc(var(--u)*2.4);text-align:right}
+.cv .yrsm{font:var(--fw-h) calc(var(--u)*21)/0.9 var(--f-disp);letter-spacing:-0.02em}
+.cv .logo{max-height:calc(var(--u)*18);max-width:calc(var(--u)*64);object-fit:contain}
+.cv .kal{font:700 calc(var(--u)*3)/1 var(--f-body);letter-spacing:0.38em;text-transform:uppercase;opacity:0.9}
+.cv .cmid{display:flex;align-items:center;min-height:0;overflow:hidden}
+.cv .big{font:var(--fw-h) min(calc(var(--ph)*0.44),calc(var(--pw)*0.34))/0.82 var(--f-disp);letter-spacing:-0.03em;color:transparent;-webkit-text-stroke:calc(var(--u)*0.55) color-mix(in srgb,var(--c-on) 92%,transparent)}
+.cv .cbot{display:flex;align-items:flex-end;justify-content:space-between;gap:calc(var(--u)*8)}
+.cv .cbot h2{font:var(--fw-h) calc(var(--u)*10)/1.05 var(--f-disp);letter-spacing:-0.01em}
+.cv .cbot p{font-size:calc(var(--u)*3.8);opacity:0.88;margin-top:calc(var(--u)*2.4)}
+.cv .cmeta{text-align:right;display:grid;gap:calc(var(--u)*1.4);flex:none}
+.cv .cmeta small{font-size:calc(var(--u)*2.3);letter-spacing:0.22em;text-transform:uppercase;opacity:0.75}
+.cv .cmeta b{font:600 calc(var(--u)*5)/1 var(--f-body)}
+.cv .cfoot{font-size:calc(var(--u)*2.6);letter-spacing:0.2em;text-transform:uppercase;opacity:0.8;margin-top:calc(var(--u)*5)}
+
+/* --- Mode hemat tinta --- */
+.ink .head,.ink .yhead{background:none;color:var(--c-primary);border-radius:0;padding-left:0;padding-right:0;border-bottom:calc(var(--u)*0.8) solid var(--c-primary)}
+.ink .head .yr{opacity:0.6}
+.ink .wd{background:none}
+.ink .cell.e{background:none}
+.ink .cv .panel2{background:var(--c-paper);color:var(--c-primary);border:calc(var(--u)*0.8) solid var(--c-primary)}
+.ink .cv .panel2.photo::before{background:linear-gradient(180deg,color-mix(in srgb,var(--c-paper) 8%,transparent),color-mix(in srgb,var(--c-paper) 90%,transparent))}
+.ink .cv .big{-webkit-text-stroke-color:var(--c-primary)}
+/*ENDSHEET*/
+
+/* ---------- Responsif ---------- */
+@media (max-width:920px){
+  .mobtabs{display:flex}
+  .app{grid-template-columns:minmax(0,1fr)}
+  .panel{position:static;max-height:none}
+  .app[data-view="preview"] .panel{display:none}
+  .app[data-view="settings"] .view{display:none}
+}
+
+/* ---------- Cetak ---------- */
+@media print{
+  html,body{background:#fff!important;margin:0!important;padding:0!important}
+  .wrap{padding:0!important;margin:0!important;max-width:none!important}
+  .top,.mobtabs,.panel,.viewbar,.warn,.notice,.howto,.credit{display:none!important}
+  .app{display:block!important}
+  .view{display:block!important}
+  .stagewrap{padding:0!important;background:none!important;border:0!important;border-radius:0!important;overflow:visible!important;min-height:0!important}
+  .stage{display:block!important;gap:0!important}
+  .stage .sheet{position:static!important;visibility:visible!important;zoom:1!important;box-shadow:none!important;margin:0!important;
+    height:calc(var(--ph) - 0.3mm)!important;break-after:page;page-break-after:always}
+  .stage .sheet:last-child{break-after:auto;page-break-after:auto}
+  body[data-print="one"] .stage .sheet:not(.active){display:none!important}
+}
+
+</style>
+</head><body><div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <span class="mark" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/><circle cx="12" cy="15.5" r="1.4" fill="currentColor"/></svg></span>
+      <div><div class="b1">Ai Mastermind</div><h1>Generator Kalender Cetak</h1></div>
+    </div>
+    <p>Kalender dinding, meja, atau poster tahunan dengan tanggal merah, Hijriyah, dan catatan ulang tahun. Siap dicetak atau disimpan sebagai PDF.</p>
+  </header>
+
+  <div class="mobtabs" role="tablist" aria-label="Tampilan">
+    <button class="btn primary" id="mtSet" type="button" role="tab" aria-selected="true">Pengaturan</button>
+    <button class="btn" id="mtPrev" type="button" role="tab" aria-selected="false">Pratinjau</button>
+  </div>
+
+  <main class="app" id="app" data-view="settings">
+    <aside class="panel" id="panel" aria-label="Pengaturan kalender">
+
+      <details class="sec" open>
+        <summary>Dasar</summary>
+        <div class="sec-body">
+          <div class="f"><span class="h">Tahun kalender</span>
+            <input type="number" id="year" data-k="year" min="1950" max="2100" step="1" inputmode="numeric" aria-label="Tahun kalender">
+            <div class="chips" id="yearChips" aria-label="Pilih cepat tahun"></div>
+          </div>
+          <div class="f"><span class="h">Tata letak</span>
+            <div class="seg" role="radiogroup" aria-label="Tata letak">
+              <label><input type="radio" name="layout" value="bulanan" data-k="layout">Bulanan (12 halaman)</label>
+              <label><input type="radio" name="layout" value="tahunan" data-k="layout">Tahunan (1 lembar)</label>
+            </div>
+          </div>
+          <div class="row2">
+            <label class="f"><span class="h">Ukuran kertas</span>
+              <select id="paper" data-k="paper">
+                <option value="A5">A5 (148 × 210 mm)</option>
+                <option value="A4">A4 (210 × 297 mm)</option>
+                <option value="F4">F4 / Folio (215 × 330 mm)</option>
+                <option value="Letter">Letter (216 × 279 mm)</option>
+                <option value="A3">A3 (297 × 420 mm)</option>
+                <option value="A2">A2 poster (420 × 594 mm)</option>
+              </select>
+            </label>
+            <div class="f"><span class="h">Arah kertas</span>
+              <div class="seg" role="radiogroup" aria-label="Arah kertas">
+                <label><input type="radio" name="orient" value="landscape" data-k="orient">Lanskap</label>
+                <label><input type="radio" name="orient" value="portrait" data-k="orient">Potret</label>
+              </div>
+            </div>
+          </div>
+          <div class="f"><span class="h">Pekan dimulai hari</span>
+            <div class="seg" role="radiogroup" aria-label="Awal pekan">
+              <label><input type="radio" name="weekStart" value="0" data-k="weekStart">Minggu</label>
+              <label><input type="radio" name="weekStart" value="1" data-k="weekStart">Senin</label>
+            </div>
+          </div>
+          <label class="sw"><input type="checkbox" data-k="cover"><span>Halaman sampul<small>Judul besar, logo, dan foto opsional.</small></span></label>
+          <div id="coverFields" class="sec-body" style="padding:0">
+            <label class="f"><span class="h">Judul sampul</span><input type="text" id="title" data-k="title" maxlength="60" placeholder="Contoh: Toko Sembako Berkah"></label>
+            <label class="f"><span class="h">Teks pendukung</span><input type="text" id="subtitle" data-k="subtitle" maxlength="90" placeholder="Hari libur nasional · Hijriyah · Catatan keluarga"></label>
+            <div class="row2">
+              <div class="f"><span class="h">Logo (PNG/JPG)</span><input type="file" id="logoFile" accept="image/png,image/jpeg,image/webp"><button class="btn sm" type="button" id="logoClear" hidden>Hapus logo</button></div>
+              <div class="f"><span class="h">Foto sampul</span><input type="file" id="photoFile" accept="image/png,image/jpeg,image/webp"><button class="btn sm" type="button" id="photoClear" hidden>Hapus foto</button></div>
+            </div>
+            <div id="photoOpts" class="sec-body" style="padding:0" hidden>
+              <div class="f"><span class="h">Cara foto menyesuaikan sampul</span>
+                <div class="seg" role="radiogroup" aria-label="Cara foto menyesuaikan sampul">
+                  <label><input type="radio" name="photoFit" value="cover" data-k="photoFit">Penuhi sampul</label>
+                  <label><input type="radio" name="photoFit" value="contain" data-k="photoFit">Muat utuh</label>
+                </div>
+              </div>
+              <label class="f"><span class="h">Zoom foto <b id="vZoom"></b></span><input type="range" id="photoZoom" data-k="photoZoom" min="100" max="250" step="5"></label>
+              <label class="f"><span class="h">Geser kiri / kanan <b id="vX"></b></span><input type="range" id="photoX" data-k="photoX" min="0" max="100" step="1"></label>
+              <label class="f"><span class="h">Geser atas / bawah <b id="vY"></b></span><input type="range" id="photoY" data-k="photoY" min="0" max="100" step="1"></label>
+              <label class="f"><span class="h">Gelap lapisan di balik teks <b id="vSh"></b></span><input type="range" id="photoShade" data-k="photoShade" min="0" max="100" step="5"></label>
+              <button class="btn sm" type="button" id="photoReset">Atur ulang posisi foto</button>
+            </div>
+            <p class="hint">Gambar tidak disimpan setelah halaman ditutup. Unggah ulang saat membuka lagi.</p>
+          </div>
+        </div>
+      </details>
+
+      <details class="sec">
+        <summary>Gaya dan warna</summary>
+        <div class="sec-body">
+          <div class="f"><span class="h">Tema warna</span><div class="tgrid" id="themeGrid" role="radiogroup" aria-label="Tema warna"></div></div>
+          <div class="row2">
+            <label class="f"><span class="h">Warna utama sendiri</span><input type="color" id="custom" data-k="custom" value="#12385c"></label>
+            <div class="f"><span class="h">&nbsp;</span><button class="btn" type="button" id="customReset">Pakai warna tema</button></div>
+          </div>
+          <label class="f"><span class="h">Gaya huruf</span>
+            <select id="font" data-k="font">
+              <option value="modern">Modern (Bricolage + Inter)</option>
+              <option value="klasik">Klasik (Young Serif + Source Sans)</option>
+              <option value="tegas">Tegas (Barlow Condensed)</option>
+            </select>
+          </label>
+          <label class="f"><span class="h">Teks kaki halaman</span><input type="text" id="footer" data-k="footer" maxlength="70" placeholder="Nama usaha atau akun media sosial"></label>
+          <label class="sw"><input type="checkbox" data-k="ink"><span>Hemat tinta<small>Tanpa blok warna penuh. Cocok untuk printer rumah.</small></span></label>
+          <label class="sw"><input type="checkbox" data-k="minis"><span>Kalender mini bulan sebelum dan sesudah<small>Tampil di samping kalender bulanan (kertas lanskap).</small></span></label>
+          <label class="sw"><input type="checkbox" data-k="lines"><span>Kotak catatan bergaris<small>Ruang menulis di samping atau bawah kalender.</small></span></label>
+        </div>
+      </details>
+
+      <details class="sec">
+        <summary>Hari libur nasional</summary>
+        <div class="sec-body">
+          <div class="status" id="holStatus"></div>
+          <label class="sw"><input type="checkbox" data-k="showLibur"><span>Libur nasional<small>Tanggal merah menurut SKB 3 Menteri.</small></span></label>
+          <label class="sw"><input type="checkbox" data-k="showCuti"><span>Cuti bersama</span></label>
+          <label class="sw"><input type="checkbox" data-k="showIslam"><span>Hari besar Islam non-libur<small>Asyura, Nisfu Syakban, awal Ramadan, Nuzulul Quran, Arafah.</small></span></label>
+          <label class="sw"><input type="checkbox" data-k="showPeringatan"><span>Hari peringatan nasional<small>Hari Kartini, Sumpah Pemuda, Hari Guru, dan lain-lain.</small></span></label>
+          <details><summary class="hint" style="cursor:pointer">Lihat daftar tanggal yang tampil</summary><ul class="hol-list" id="holList"></ul></details>
+          <p class="hint">Libur daerah atau libur usaha sendiri? Tambahkan lewat bagian Ulang tahun &amp; acara dengan jenis "Libur sendiri".</p>
+        </div>
+      </details>
+
+      <details class="sec">
+        <summary>Hijriyah dan pasaran</summary>
+        <div class="sec-body">
+          <label class="sw"><input type="checkbox" data-k="showHijri"><span>Tanggal Hijriyah di setiap kotak<small>Angka kecil di pojok kanan atas.</small></span></label>
+          <label class="sw"><input type="checkbox" data-k="hijriHead"><span>Nama bulan Hijriyah di judul bulan</span></label>
+          <label class="f"><span class="h">Acuan penanggalan Hijriyah</span>
+            <select id="hijriSrc" data-k="hijriSrc">
+              <option value="skb">Selaras SKB pemerintah (disarankan)</option>
+              <option value="umalqura">Umm al-Qura murni (hisab Arab Saudi)</option>
+            </select>
+          </label>
+          <label class="f"><span class="h">Koreksi hari (bulan tanpa data resmi)</span>
+            <select id="hijriOff" data-k="hijriOff">
+              <option value="-2">Mundur 2 hari</option><option value="-1">Mundur 1 hari</option><option value="0">Tanpa koreksi</option><option value="1">Maju 1 hari</option><option value="2">Maju 2 hari</option>
+            </select>
+          </label>
+          <p class="hint">Awal bulan Hijriyah di Indonesia ditetapkan lewat sidang isbat dan bisa berbeda 1 hari dari hitungan. Bulan yang tanggalnya sudah tercantum di SKB mengikuti SKB, sisanya mengikuti acuan dan koreksi di atas.</p>
+          <label class="sw"><input type="checkbox" data-k="showPasaran"><span>Pasaran Jawa<small>Legi, Pahing, Pon, Wage, Kliwon di setiap kotak.</small></span></label>
+        </div>
+      </details>
+
+      <details class="sec" id="secEnt" open>
+        <summary>Ulang tahun &amp; acara <span class="cnt" id="entCount">0</span></summary>
+        <div class="sec-body">
+          <div class="notice" id="exNote" style="margin:0" hidden>Daftar di bawah masih berisi data contoh. Hapus sebelum mencetak.
+            <div class="btns" style="margin-top:8px"><button class="btn sm" type="button" id="exClear">Hapus semua contoh</button></div></div>
+          <div id="entryForm" class="sec-body" style="padding:0">
+            <label class="f"><span class="h">Nama</span><input type="text" id="eName" maxlength="40" placeholder="Contoh: Ibu, Pak Hasan, Anniversary" autocomplete="off"></label>
+            <div class="row2">
+              <label class="f"><span class="h">Jenis</span>
+                <select id="eType">
+                  <option value="bday">Ulang tahun</option>
+                  <option value="anniv">Pernikahan</option>
+                  <option value="event">Acara</option>
+                  <option value="holiday">Libur sendiri</option>
+                </select>
+              </label>
+              <label class="sw" style="align-self:end;padding-bottom:8px"><input type="checkbox" id="eYearly" checked><span>Ulangi tiap tahun</span></label>
+            </div>
+            <div class="row3">
+              <label class="f"><span class="h">Tanggal</span><input type="number" id="eDay" min="1" max="31" inputmode="numeric" placeholder="14"></label>
+              <label class="f"><span class="h">Bulan</span><select id="eMonth" aria-label="Bulan"></select></label>
+              <label class="f"><span class="h" id="eYearLbl">Tahun lahir</span><input type="number" id="eYear" min="1900" max="2200" inputmode="numeric" placeholder="1990"></label>
+            </div>
+            <p class="msg" id="eMsg" aria-live="polite"></p>
+            <button class="btn sm" type="button" id="eView" hidden>Lihat di pratinjau</button>
+            <div class="btns"><button class="btn primary" type="button" id="eSave">Tambah catatan</button><button class="btn" type="button" id="eCancel" hidden>Batal ubah</button></div>
+          </div>
+          <ul class="elist" id="entList"></ul>
+          <details>
+            <summary class="hint" style="cursor:pointer">Tempel banyak sekaligus, atau cadangkan data</summary>
+            <div class="sec-body" style="padding:10px 0 0">
+              <label class="f"><span class="h">Satu baris satu catatan: nama, tanggal-bulan-tahun, jenis (opsional)</span>
+                <textarea id="bulk" rows="5" placeholder="Siti, 12-03-1990&#10;Budi, 5/8&#10;Anniversary Nikah, 20-11-2010, nikah&#10;Rapat RT, 2-1-2027, acara"></textarea></label>
+              <div class="btns">
+                <button class="btn sm" type="button" id="bulkAdd">Tambahkan dari teks</button>
+                <button class="btn sm" type="button" id="bulkCopy">Salin cadangan</button>
+                <button class="btn sm" type="button" id="bulkRestore">Pulihkan dari cadangan</button>
+              </div>
+              <p class="msg" id="bulkMsg" aria-live="polite"></p>
+              <p class="hint">Cadangan berupa teks JSON. Simpan di catatan ponsel, lalu tempel di kotak di atas dan tekan Pulihkan.</p>
+            </div>
+          </details>
+        </div>
+      </details>
+    </aside>
+
+    <section class="view" aria-label="Pratinjau kalender">
+      <div class="viewbar">
+        <div class="tabs" id="tabs" role="tablist" aria-label="Halaman kalender"></div>
+        <div class="btns" id="printBtns">
+          <button class="btn" type="button" id="printOne">Cetak halaman ini</button>
+          <button class="btn primary" type="button" id="printAll">Cetak semua / Simpan PDF</button>
+        </div>
+      </div>
+      <div class="notice" id="frameNote" hidden><b>Pratinjau ini tidak bisa membuka dialog cetak.</b> Untuk mencetak atau menyimpan PDF, buka file .html mandiri di Chrome atau Edge, lalu tekan tombol Cetak di sana. Semua pengaturan dan tampilannya sama.</div>
+      <div class="warn" id="warn" hidden></div>
+      <div class="stagewrap" id="stageWrap"><div class="stage" id="stage"></div></div>
+
+      <details class="howto">
+        <summary>Cara mencetak dengan kualitas terbaik</summary>
+        <ul>
+          <li><b>Pilih ukuran kertas</b> yang sama dengan pengaturan di sini (A4, F4, A3, dan seterusnya).</li>
+          <li><b>Margin: Tidak ada (None)</b> dan <b>Skala: 100%</b>. Jangan pilih "Sesuaikan ke halaman".</li>
+          <li><b>Aktifkan "Grafik latar belakang"</b> agar warna header tercetak. Matikan "Header dan footer".</li>
+          <li><b>Simpan sebagai PDF</b> menghasilkan teks vektor yang tajam di ukuran apa pun, termasuk poster A2. Bawa PDF itu ke percetakan.</li>
+          <li><b>Printer rumah</b> biasanya tidak bisa mencetak sampai tepi kertas. Semua desain sudah diberi margin aman, jadi tidak ada bagian yang terpotong.</li>
+          <li><b>Hemat tinta</b> mengganti blok warna penuh dengan garis tipis.</li>
+        </ul>
+      </details>
+      <p class="credit">Dibuat oleh Ai Mastermind. Libur nasional 2026 dan 2027 mengikuti SKB 3 Menteri. Cek pengumuman resmi pemerintah sebelum mencetak dalam jumlah besar.</p>
+    </section>
+  </main>
+</div>
+<style id="pageStyle"></style>
+
+<script>
+/* ===== LOGIC:START ===== */
+const HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+const HARI1 = ['M', 'S', 'S', 'R', 'K', 'J', 'S'];
+const BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+const BULAN3 = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+const PASARAN = ['Legi', 'Pahing', 'Pon', 'Wage', 'Kliwon'];
+const HIJRI = ['Muharam', 'Safar', 'Rabiulawal', 'Rabiulakhir', 'Jumadilawal', 'Jumadilakhir', 'Rajab', 'Syakban', 'Ramadan', 'Syawal', 'Zulkaidah', 'Zulhijah'];
+
+const p2 = n => String(n).padStart(2, '0');
+const isoOf = (y, m, d) => y + '-' + p2(m) + '-' + p2(d);
+const dn = (y, m, d) => Math.floor(Date.UTC(y, m - 1, d) / 864e5);
+const fromDn = n => { const t = new Date(n * 864e5); return { y: t.getUTCFullYear(), m: t.getUTCMonth() + 1, d: t.getUTCDate() }; };
+const isoDn = n => { const o = fromDn(n); return isoOf(o.y, o.m, o.d); };
+const dnIso = s => { const a = s.split('-').map(Number); return dn(a[0], a[1], a[2]); };
+const dowOf = n => (((n + 4) % 7) + 7) % 7;
+const dim = (y, m) => new Date(Date.UTC(y, m, 0)).getUTCDate();
+const pasaranOf = n => PASARAN[(((n + 3) % 5) + 5) % 5];
+
+/* ---------- Hijriyah ---------- */
+function civilAt(n) {
+  const jd = n + 2440588;
+  let l = jd - 1948440 + 10632;
+  const nn = Math.floor((l - 1) / 10631);
+  l = l - 10631 * nn + 354;
+  const j = Math.floor((10985 - l) / 5316) * Math.floor((50 * l) / 17719) + Math.floor(l / 5670) * Math.floor((43 * l) / 15238);
+  l = l - Math.floor((30 - j) / 15) * Math.floor((17719 * j) / 50) - Math.floor(j / 16) * Math.floor((15238 * j) / 43) + 29;
+  const m = Math.floor((24 * l) / 709);
+  const d = l - Math.floor((709 * m) / 24);
+  const y = 30 * nn + j - 30;
+  return { hy: y, hm: m, hd: d };
+}
+let _uf = null;
+function umalquraAt(n) {
+  if (_uf === null) {
+    try { _uf = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn', { timeZone: 'UTC', year: 'numeric', month: 'numeric', day: 'numeric' }); _uf.format(new Date(0)); }
+    catch (e) { _uf = false; }
+  }
+  if (_uf) {
+    const o = {};
+    _uf.formatToParts(new Date(n * 864e5 + 432e5)).forEach(p => { o[p.type] = p.value; });
+    const hy = parseInt(o.year, 10), hm = parseInt(o.month, 10), hd = parseInt(o.day, 10);
+    if (hy > 1300 && hy < 1700 && hm >= 1 && hm <= 12 && hd >= 1 && hd <= 30) return { hy, hm, hd };
+  }
+  return civilAt(n);
+}
+
+/* Awal bulan Hijriyah yang sudah pasti menurut pengumuman pemerintah (diturunkan dari tanggal libur di SKB 3 Menteri). */
+const ANCHORS = (function () {
+  const a = [
+    ['2025-12-21', 1447, 7], ['2026-03-21', 1447, 10], ['2026-05-18', 1447, 12], ['2026-06-16', 1448, 1], ['2026-08-14', 1448, 3],
+    ['2026-12-10', 1448, 7], ['2027-03-10', 1448, 10], ['2027-05-08', 1448, 12], ['2027-06-06', 1449, 1], ['2027-08-04', 1449, 3], ['2027-11-30', 1449, 7]
+  ];
+  const o = {};
+  a.forEach(x => { o[x[1] + '-' + x[2]] = dnIso(x[0]); });
+  return o;
+})();
+
+const _hs = {};
+function hijriStarts(year, useAnchors, offset) {
+  const key = year + '|' + (useAnchors ? 1 : 0) + '|' + offset;
+  if (_hs[key]) return _hs[key];
+  const a = dn(year - 1, 11, 15), b = dn(year + 1, 2, 15);
+  const raw = [];
+  for (let n = a - 31; n <= b; n++) {
+    const h = umalquraAt(n);
+    if (h.hd === 1) raw.push({ n: n + offset, hy: h.hy, hm: h.hm, fixed: false });
+  }
+  if (useAnchors) {
+    raw.forEach(r => { const v = ANCHORS[r.hy + '-' + r.hm]; if (v !== undefined) { r.n = v; r.fixed = true; } });
+  }
+  const L = raw.length;
+  for (let i = 0; i < L; i++) {
+    if (raw[i].fixed) continue;
+    let lo = -Infinity, hi = Infinity;
+    if (i > 0) { lo = raw[i - 1].n + 29; hi = raw[i - 1].n + 30; }
+    let j = i + 1;
+    while (j < L && !raw[j].fixed) j++;
+    if (j < L) { const k = j - i; lo = Math.max(lo, raw[j].n - 30 * k); hi = Math.min(hi, raw[j].n - 29 * k); }
+    if (lo > hi) raw[i].n = i > 0 ? raw[i - 1].n + 30 : lo;
+    else raw[i].n = Math.min(Math.max(raw[i].n, lo), hi);
+  }
+  _hs[key] = raw;
+  return raw;
+}
+function hijriDate(starts, n) {
+  let lo = 0, hi = starts.length - 1, ans = 0;
+  while (lo <= hi) { const mid = (lo + hi) >> 1; if (starts[mid].n <= n) { ans = mid; lo = mid + 1; } else hi = mid - 1; }
+  const s = starts[ans];
+  return { hy: s.hy, hm: s.hm, hd: n - s.n + 1 };
+}
+function hijriMonthLabel(starts, y, m) {
+  const a = hijriDate(starts, dn(y, m, 1)), b = hijriDate(starts, dn(y, m, dim(y, m)));
+  if (a.hy === b.hy && a.hm === b.hm) return HIJRI[a.hm - 1] + ' ' + a.hy + ' H';
+  if (a.hy === b.hy) return HIJRI[a.hm - 1] + ' – ' + HIJRI[b.hm - 1] + ' ' + a.hy + ' H';
+  return HIJRI[a.hm - 1] + ' ' + a.hy + ' – ' + HIJRI[b.hm - 1] + ' ' + b.hy + ' H';
+}
+function hijriYearSpan(starts, y) {
+  const a = hijriDate(starts, dn(y, 1, 1)), b = hijriDate(starts, dn(y, 12, 31));
+  return a.hy === b.hy ? a.hy + ' H' : a.hy + ' – ' + b.hy + ' H';
+}
+
+/* ---------- Hari libur ---------- */
+const SKB = {
+  2026: {
+    libur: [
+      ['2026-01-01', 'Tahun Baru 2026 Masehi'], ['2026-01-16', 'Isra Mikraj Nabi Muhammad SAW'], ['2026-02-17', 'Tahun Baru Imlek 2577 Kongzili'],
+      ['2026-03-19', 'Hari Suci Nyepi (Tahun Baru Saka 1948)'], ['2026-03-21', 'Idul Fitri 1447 H'], ['2026-03-22', 'Idul Fitri 1447 H'],
+      ['2026-04-03', 'Wafat Yesus Kristus'], ['2026-04-05', 'Kebangkitan Yesus Kristus (Paskah)'], ['2026-05-01', 'Hari Buruh Internasional'],
+      ['2026-05-14', 'Kenaikan Yesus Kristus'], ['2026-05-27', 'Idul Adha 1447 H'], ['2026-05-31', 'Hari Raya Waisak 2570 BE'],
+      ['2026-06-01', 'Hari Lahir Pancasila'], ['2026-06-16', 'Tahun Baru Islam 1448 H'], ['2026-08-17', 'Proklamasi Kemerdekaan RI'],
+      ['2026-08-25', 'Maulid Nabi Muhammad SAW'], ['2026-12-25', 'Hari Raya Natal']
+    ],
+    cuti: [
+      ['2026-02-16', 'Cuti Bersama Imlek'], ['2026-03-18', 'Cuti Bersama Nyepi'], ['2026-03-20', 'Cuti Bersama Idul Fitri'],
+      ['2026-03-23', 'Cuti Bersama Idul Fitri'], ['2026-03-24', 'Cuti Bersama Idul Fitri'], ['2026-05-15', 'Cuti Bersama Kenaikan Yesus Kristus'],
+      ['2026-05-28', 'Cuti Bersama Idul Adha'], ['2026-12-24', 'Cuti Bersama Natal']
+    ]
+  },
+  2027: {
+    libur: [
+      ['2027-01-01', 'Tahun Baru 2027 Masehi'], ['2027-01-05', 'Isra Mikraj Nabi Muhammad SAW'], ['2027-02-06', 'Tahun Baru Imlek 2578 Kongzili'],
+      ['2027-03-08', 'Hari Suci Nyepi (Tahun Baru Saka 1949)'], ['2027-03-10', 'Idul Fitri 1448 H'], ['2027-03-11', 'Idul Fitri 1448 H'],
+      ['2027-03-26', 'Wafat Yesus Kristus'], ['2027-03-28', 'Kebangkitan Yesus Kristus (Paskah)'], ['2027-05-01', 'Hari Buruh Internasional'],
+      ['2027-05-06', 'Kenaikan Yesus Kristus'], ['2027-05-17', 'Idul Adha 1448 H'], ['2027-05-20', 'Hari Raya Waisak 2571 BE'],
+      ['2027-06-01', 'Hari Lahir Pancasila'], ['2027-06-06', 'Tahun Baru Islam 1449 H'], ['2027-08-15', 'Maulid Nabi Muhammad SAW'],
+      ['2027-08-17', 'Proklamasi Kemerdekaan RI'], ['2027-12-25', 'Hari Raya Natal'], ['2027-12-26', 'Isra Mikraj Nabi Muhammad SAW']
+    ],
+    cuti: [
+      ['2027-02-05', 'Cuti Bersama Imlek'], ['2027-03-09', 'Cuti Bersama Idul Fitri'], ['2027-03-12', 'Cuti Bersama Idul Fitri'],
+      ['2027-03-15', 'Cuti Bersama Idul Fitri'], ['2027-03-25', 'Cuti Bersama Paskah'], ['2027-05-18', 'Cuti Bersama Idul Adha'],
+      ['2027-05-19', 'Cuti Bersama Waisak'], ['2027-12-24', 'Cuti Bersama Natal']
+    ]
+  }
+};
+const PERINGATAN = [
+  [4, 21, 'Hari Kartini'], [5, 2, 'Hari Pendidikan Nasional'], [5, 20, 'Hari Kebangkitan Nasional'], [7, 23, 'Hari Anak Nasional'],
+  [8, 14, 'Hari Pramuka'], [10, 1, 'Hari Kesaktian Pancasila'], [10, 2, 'Hari Batik Nasional'], [10, 5, 'Hari TNI'], [10, 22, 'Hari Santri'],
+  [10, 28, 'Hari Sumpah Pemuda'], [11, 10, 'Hari Pahlawan'], [11, 25, 'Hari Guru Nasional'], [12, 22, 'Hari Ibu']
+];
+const ISLAM_MARK = [[1, 10, 'Hari Asyura'], [8, 15, 'Nisfu Syakban'], [9, 1, 'Awal Ramadan'], [9, 17, 'Nuzulul Quran'], [12, 9, 'Hari Arafah']];
+const ISLAM_LIBUR = [[1, 1, 'Tahun Baru Islam'], [3, 12, 'Maulid Nabi Muhammad SAW'], [7, 27, 'Isra Mikraj Nabi Muhammad SAW'], [10, 1, 'Idul Fitri'], [10, 2, 'Idul Fitri'], [12, 10, 'Idul Adha']];
+const TYPE_ORDER = { libur: 0, cuti: 1, islam: 2, pn: 3 };
+
+function easterDn(y) {
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3);
+  const h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const mo = Math.floor((h + l - 7 * m + 114) / 31), da = ((h + l - 7 * m + 114) % 31) + 1;
+  return dn(y, mo, da);
+}
+const IMLEK_TBL = { 2024: '02-10', 2025: '01-29', 2026: '02-17', 2027: '02-06', 2028: '01-26', 2029: '02-13', 2030: '02-03', 2031: '01-23', 2032: '02-11', 2033: '01-31', 2034: '02-19', 2035: '02-08', 2036: '01-28', 2037: '02-15', 2038: '02-04', 2039: '01-24', 2040: '02-12' };
+function imlekIcu(year) {
+  try {
+    const f = new Intl.DateTimeFormat('en-u-ca-chinese-nu-latn', { timeZone: 'Asia/Shanghai', month: 'numeric', day: 'numeric' });
+    for (let n = dn(year, 1, 19); n <= dn(year, 2, 25); n++) {
+      const o = {};
+      f.formatToParts(new Date(n * 864e5 + 432e5)).forEach(p => { o[p.type] = p.value; });
+      if (String(o.month) === '1' && String(o.day) === '1') return n;
+    }
+  } catch (e) { /* abaikan */ }
+  return null;
+}
+function imlekDn(year) {
+  if (IMLEK_TBL[year]) { const a = IMLEK_TBL[year].split('-').map(Number); return dn(year, a[0], a[1]); }
+  return imlekIcu(year);
+}
+function hasOfficial(year) { return !!SKB[year]; }
+
+function buildEvents(year, o, starts) {
+  const ev = [];
+  const add = (iso, type, name, est) => ev.push({ iso, type, name, est: !!est });
+  const sk = SKB[year];
+  if (o.libur) {
+    if (sk) sk.libur.forEach(x => add(x[0], 'libur', x[1]));
+    else {
+      add(isoOf(year, 1, 1), 'libur', 'Tahun Baru Masehi*', true);
+      add(isoOf(year, 5, 1), 'libur', 'Hari Buruh Internasional*', true);
+      add(isoOf(year, 6, 1), 'libur', 'Hari Lahir Pancasila*', true);
+      add(isoOf(year, 8, 17), 'libur', 'Proklamasi Kemerdekaan RI*', true);
+      add(isoOf(year, 12, 25), 'libur', 'Hari Raya Natal*', true);
+      const e = easterDn(year);
+      add(isoDn(e - 2), 'libur', 'Wafat Yesus Kristus*', true);
+      add(isoDn(e), 'libur', 'Kebangkitan Yesus Kristus (Paskah)*', true);
+      add(isoDn(e + 39), 'libur', 'Kenaikan Yesus Kristus*', true);
+      const im = imlekDn(year);
+      if (im) add(isoDn(im), 'libur', 'Tahun Baru Imlek ' + (year + 551) + ' Kongzili*', true);
+      starts.forEach(s => {
+        ISLAM_LIBUR.forEach(t => {
+          if (s.hm === t[0]) { const n = s.n + t[1] - 1; if (fromDn(n).y === year) add(isoDn(n), 'libur', t[2] + ' ' + s.hy + ' H*', true); }
+        });
+      });
+    }
+  }
+  if (o.cuti && sk) sk.cuti.forEach(x => add(x[0], 'cuti', x[1]));
+  if (o.islam) {
+    starts.forEach(s => {
+      ISLAM_MARK.forEach(t => {
+        if (s.hm === t[0]) { const n = s.n + t[1] - 1; if (fromDn(n).y === year) add(isoDn(n), 'islam', t[2] + ' ' + s.hy + ' H'); }
+      });
+    });
+  }
+  if (o.peringatan) PERINGATAN.forEach(t => add(isoOf(year, t[0], t[1]), 'pn', t[2]));
+  ev.sort((a, b) => (a.iso < b.iso ? -1 : a.iso > b.iso ? 1 : TYPE_ORDER[a.type] - TYPE_ORDER[b.type]));
+  return ev;
+}
+
+/* ---------- Catatan pengguna ---------- */
+function entryEvents(entries, year) {
+  const out = [];
+  entries.forEach(e => {
+    let d = e.d;
+    if (e.yearly) { if (e.m === 2 && d === 29 && dim(year, 2) < 29) d = 28; }
+    else if (e.y !== year) return;
+    if (d > dim(year, e.m)) return;
+    let label = e.name;
+    if (e.yearly && e.y) {
+      const age = year - e.y;
+      if (e.type === 'bday' && age >= 0) label += ' (' + age + ')';
+      else if (e.type === 'anniv' && age > 0) label += ' (ke-' + age + ')';
+    }
+    out.push({ iso: isoOf(year, e.m, d), kind: e.type, name: e.name, label, id: e.id });
+  });
+  out.sort((a, b) => (a.iso < b.iso ? -1 : a.iso > b.iso ? 1 : a.label.localeCompare(b.label, 'id')));
+  return out;
+}
+function mergeRanges(items) {
+  const s = items.slice().sort((a, b) => (a.iso < b.iso ? -1 : a.iso > b.iso ? 1 : 0));
+  const out = [];
+  s.forEach(it => {
+    const last = out[out.length - 1];
+    if (last && last.type === it.type && last.name === it.name && dnIso(it.iso) === dnIso(last.end) + 1) last.end = it.iso;
+    else out.push({ iso: it.iso, end: it.iso, type: it.type, name: it.name, est: it.est });
+  });
+  return out;
+}
+function rangeText(r, withMonth) {
+  const a = r.iso.split('-').map(Number), b = r.end.split('-').map(Number);
+  if (r.iso === r.end) return withMonth ? a[2] + ' ' + BULAN3[a[1] - 1] : String(a[2]);
+  if (a[1] === b[1]) return a[2] + '–' + b[2] + (withMonth ? ' ' + BULAN3[a[1] - 1] : '');
+  return a[2] + ' ' + BULAN3[a[1] - 1] + ' – ' + b[2] + ' ' + BULAN3[b[1] - 1];
+}
+
+/* ---------- Impor teks ---------- */
+function parseBulk(text, defaultYear) {
+  const out = [], bad = [];
+  String(text || '').split(/\r?\n/).forEach(line => {
+    const t = line.trim();
+    if (!t) return;
+    const parts = t.split(/[;,\t|]/).map(x => x.trim());
+    const name = parts[0];
+    const m = (parts[1] || '').match(/^(\d{1,2})[\/\-. ](\d{1,2})(?:[\/\-. ](\d{2,4}))?$/);
+    if (!name || !m) { bad.push(t); return; }
+    const d = +m[1], mo = +m[2];
+    let y = m[3] ? +m[3] : null;
+    if (y !== null && y < 100) y += y > 30 ? 1900 : 2000;
+    if (mo < 1 || mo > 12 || d < 1 || d > dim(2024, mo)) { bad.push(t); return; }
+    const k = (parts[2] || '').toLowerCase();
+    const type = /nikah|anniv|pernikahan/.test(k) ? 'anniv' : /acara|event|rapat/.test(k) ? 'event' : /libur/.test(k) ? 'holiday' : 'bday';
+    out.push({ name, type, d, m: mo, y, yearly: type === 'bday' || type === 'anniv' ? true : y === null });
+  });
+  return { out, bad };
+}
+/* ===== LOGIC:END ===== */
+if (typeof module !== 'undefined') module.exports = { hijriStarts, hijriDate, hijriMonthLabel, hijriYearSpan, buildEvents, entryEvents, mergeRanges, rangeText, parseBulk, dn, dnIso, isoDn, fromDn, dowOf, dim, pasaranOf, easterDn, imlekDn, imlekIcu, IMLEK_TBL, umalquraAt, civilAt, SKB, isoOf };
+
+/* ===== APP ===== */
+const $ = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const PAPER = { A5: [148, 210], A4: [210, 297], F4: [215, 330], Letter: [215.9, 279.4], A3: [297, 420], A2: [420, 594] };
+const THEMES = {
+  samudra: { n: 'Samudra', primary: '#12385c', accent: '#1b8a8f', red: '#c4161c', cuti: '#b86400', ink: '#15202b' },
+  zamrud: { n: 'Zamrud', primary: '#0e4b3b', accent: '#a07317', red: '#c4161c', cuti: '#b25a00', ink: '#14231d' },
+  soga: { n: 'Soga', primary: '#5a3921', accent: '#b4602a', red: '#c4161c', cuti: '#8a5a00', ink: '#2a1d14' },
+  mono: { n: 'Monokrom', primary: '#1c1c1e', accent: '#55555b', red: '#c4161c', cuti: '#66666b', ink: '#1c1c1e' },
+  merah: { n: 'Merah Putih', primary: '#a50f1e', accent: '#a50f1e', red: '#a50f1e', cuti: '#7a5200', ink: '#2a1416' },
+  senja: { n: 'Senja', primary: '#3a2a62', accent: '#c4512a', red: '#c4161c', cuti: '#a05d00', ink: '#1e1830' }
+};
+const TYPE_LBL = { bday: 'Ulang tahun', anniv: 'Pernikahan', event: 'Acara', holiday: 'Libur sendiri' };
+const HIJRI_S = ['Muh', 'Saf', 'Rab I', 'Rab II', 'Jum I', 'Jum II', 'Raj', 'Syb', 'Ram', 'Syw', 'Zkd', 'Zhj'];
+const NUMK = new Set(['year', 'weekStart', 'hijriOff', 'photoZoom', 'photoX', 'photoY', 'photoShade']);
+const KEY = 'aim-kalender-v1';
+const framed = (function () { try { return window.self !== window.top; } catch (e) { return true; } })();
+const nowD = new Date();
+const DEFYEAR = nowD.getMonth() >= 9 ? nowD.getFullYear() + 1 : nowD.getFullYear();
+const DEF = {
+  year: DEFYEAR, layout: 'bulanan', paper: 'A4', orient: 'landscape', weekStart: 0, cover: true, title: '', subtitle: '',
+  custom: '', theme: 'samudra', font: 'modern', ink: false, footer: 'Ai Mastermind', minis: true, lines: true,
+  showLibur: true, showCuti: true, showIslam: true, showPeringatan: false, showHijri: true, hijriHead: true,
+  hijriSrc: 'skb', hijriOff: 0, showPasaran: false,
+  photoFit: 'cover', photoZoom: 100, photoX: 50, photoY: 50, photoShade: 80
+};
+let S = Object.assign({}, DEF), ENT = [], PAGE = 0, IMG = { logo: null, photo: null }, CTX = {}, EDIT = null;
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+
+function sampleEntries() {
+  return [
+    { id: uid(), name: 'Ibu', type: 'bday', d: 14, m: 3, y: 1972, yearly: true, ex: true },
+    { id: uid(), name: 'Budi', type: 'bday', d: 5, m: 8, y: null, yearly: true, ex: true },
+    { id: uid(), name: 'Anniversary Nikah', type: 'anniv', d: 20, m: 11, y: 2010, yearly: true, ex: true },
+    { id: uid(), name: 'Rapat RT', type: 'event', d: 2, m: 1, y: DEFYEAR, yearly: false, ex: true }
+  ];
+}
+function load() {
+  let seeded = true;
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) {
+      const o = JSON.parse(raw);
+      if (o && o.s) S = Object.assign({}, DEF, o.s);
+      if (o && Array.isArray(o.ent)) { ENT = o.ent; seeded = false; }
+    }
+  } catch (e) { /* abaikan */ }
+  if (seeded && !ENT.length) ENT = sampleEntries();
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify({ s: S, ent: ENT })); } catch (e) { /* abaikan */ } }
+
+function dims() {
+  const p = PAPER[S.paper] || PAPER.A4, l = S.orient === 'landscape';
+  const w = l ? p[1] : p[0], h = l ? p[0] : p[1];
+  return { w, h, l, s: Math.min(3, Math.max(0.85, Math.min(w, h) / 210)) };
+}
+function lum(hex) {
+  const m = /^#?([0-9a-f]{6})$/i.exec(hex);
+  if (!m) return 0;
+  const n = parseInt(m[1], 16), f = c => (c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
+  return 0.2126 * f(((n >> 16) & 255) / 255) + 0.7152 * f(((n >> 8) & 255) / 255) + 0.0722 * f((n & 255) / 255);
+}
+function themeVars() {
+  const T = THEMES[S.theme] || THEMES.samudra, p = S.custom || T.primary, a = S.custom || T.accent;
+  const on = lum(p) > 0.45 ? '#10151c' : '#ffffff';
+  return '--c-primary:' + p + ';--c-accent:' + a + ';--c-red:' + T.red + ';--c-cuti:' + T.cuti + ';--c-ink:' + T.ink + ';--c-paper:#ffffff;--c-on:' + on +
+    ';--c-muted:color-mix(in srgb,var(--c-ink) 62%,#ffffff);--c-line:color-mix(in srgb,var(--c-ink) 17%,#ffffff);--c-soft:color-mix(in srgb,var(--c-primary) 7%,#ffffff);';
+}
+
+/* ---------- Konteks per tahun ---------- */
+function pm(map, k, v) { const a = map.get(k); if (a) a.push(v); else map.set(k, [v]); }
+function ctxFor(y) {
+  if (CTX[y]) return CTX[y];
+  const starts = hijriStarts(y, S.hijriSrc === 'skb', S.hijriOff);
+  const ev = buildEvents(y, { libur: S.showLibur, cuti: S.showCuti, islam: S.showIslam, peringatan: S.showPeringatan }, starts);
+  const mine = entryEvents(ENT, y), evBy = new Map(), mineBy = new Map();
+  ev.forEach(e => pm(evBy, e.iso, e));
+  mine.forEach(e => pm(mineBy, e.iso, e));
+  return (CTX[y] = { y, starts, ev, mine, evBy, mineBy });
+}
+
+/* ---------- Potongan HTML kalender ---------- */
+function cellHTML(c, y, m, d) {
+  const n = dn(y, m, d), iso = isoOf(y, m, d), wd = dowOf(n);
+  const evs = c.evBy.get(iso) || [], mine = c.mineBy.get(iso) || [];
+  const hol = evs.some(e => e.type === 'libur') || mine.some(e => e.kind === 'holiday');
+  const cuti = !hol && evs.some(e => e.type === 'cuti');
+  let hj = '';
+  if (S.showHijri) {
+    const h = hijriDate(c.starts, n);
+    hj = h.hd === 1 ? '<span class="hj f1">1 ' + HIJRI_S[h.hm - 1] + '</span>' : '<span class="hj">' + h.hd + '</span>';
+  }
+  const pas = S.showPasaran ? '<div class="pas">' + pasaranOf(n) + '</div>' : '';
+  const items = [];
+  evs.forEach(e => items.push({ c: 't-' + e.type, t: e.name }));
+  mine.forEach(e => items.push({ c: e.kind === 'holiday' ? 't-libur' : 'b-' + e.kind, t: e.label }));
+  const shown = items.slice(0, 3), more = items.length - shown.length;
+  let l = shown.map(i => '<li class="' + i.c + '">' + esc(i.t) + '</li>').join('');
+  if (more > 0) l += '<li class="more">+' + more + ' lagi</li>';
+  const note = mine.some(e => e.kind !== 'holiday');
+  return '<div class="cell' + (hol || wd === 0 ? ' red' : '') + (cuti ? ' cuti' : '') + (note ? ' note' : '') + '"><span class="dn">' + d + '</span>' + hj + pas + (l ? '<ul class="lbl">' + l + '</ul>' : '') + '</div>';
+}
+function miniHTML(y, m, big) {
+  const c = ctxFor(y), ws = S.weekStart, blanks = (dowOf(dn(y, m, 1)) - ws + 7) % 7, nd = dim(y, m);
+  let h = '<div class="mini' + (big ? ' big' : '') + '"><div class="mt"><b>' + BULAN[m - 1] + (big ? '' : ' ' + y) + '</b>' +
+    (big && S.hijriHead ? '<small>' + esc(hijriMonthLabel(c.starts, y, m)) + '</small>' : '') + '</div><div class="mg">';
+  for (let k = 0; k < 7; k++) h += '<span class="h' + ((ws + k) % 7 === 0 ? ' r' : '') + '">' + HARI1[(ws + k) % 7] + '</span>';
+  for (let i = 0; i < 42; i++) {
+    const d = i - blanks + 1;
+    if (d < 1 || d > nd) { h += '<span></span>'; continue; }
+    const iso = isoOf(y, m, d), wd = dowOf(dn(y, m, d)), evs = c.evBy.get(iso) || [], mine = c.mineBy.get(iso) || [];
+    const hol = evs.some(e => e.type === 'libur') || mine.some(e => e.kind === 'holiday');
+    const cuti = !hol && evs.some(e => e.type === 'cuti');
+    const cl = (hol || wd === 0 ? 'r' : cuti ? 'c' : '') + (mine.some(e => e.kind !== 'holiday') ? ' m' : '');
+    h += '<span class="' + cl + '">' + d + '</span>';
+  }
+  return h + '</div></div>';
+}
+function legendHTML(y) {
+  let s = '';
+  if (S.showLibur) s += '<span class="lg"><i class="d-libur"></i>Libur nasional</span>';
+  if (S.showCuti && hasOfficial(y)) s += '<span class="lg"><i class="d-cuti"></i>Cuti bersama</span>';
+  if (S.showIslam) s += '<span class="lg"><i class="d-islam"></i>Hari besar Islam</span>';
+  if (ENT.length) s += '<span class="lg"><i class="d-bday"></i>Ulang tahun &amp; acara</span>';
+  if (S.showLibur && !hasOfficial(y)) s += '<span class="lg">* perkiraan</span>';
+  return s;
+}
+function mineLi(e, withDay, withMonth) {
+  const cl = e.kind === 'holiday' ? 't-libur' : 'b-' + e.kind;
+  const day = Number(e.iso.slice(8)), mon = Number(e.iso.slice(5, 7));
+  return '<li><b class="dd">' + day + (withMonth ? ' ' + BULAN3[mon - 1] : '') + '</b><span class="' + cl + '">' + esc(e.label) + '</span></li>';
+}
+
+function monthInner(y, m) {
+  const c = ctxFor(y), d = dims(), port = !d.l, ws = S.weekStart;
+  const blanks = (dowOf(dn(y, m, 1)) - ws + 7) % 7, nd = dim(y, m), rows = Math.ceil((blanks + nd) / 7);
+  let wdh = '';
+  for (let k = 0; k < 7; k++) { const idx = (ws + k) % 7; wdh += '<div class="wd' + (idx === 0 ? ' sun' : '') + '">' + HARI[idx] + '</div>'; }
+  let cells = '';
+  for (let i = 0; i < rows * 7; i++) { const day = i - blanks + 1; cells += day < 1 || day > nd ? '<div class="cell e"></div>' : cellHTML(c, y, m, day); }
+  const mEv = mergeRanges(c.ev.filter(e => e.iso.slice(5, 7) === p2(m)));
+  const mMine = c.mine.filter(e => e.iso.slice(5, 7) === p2(m));
+  let side = '';
+  if (!port && S.minis) {
+    const pv = m === 1 ? [y - 1, 12] : [y, m - 1], nx = m === 12 ? [y + 1, 1] : [y, m + 1];
+    side += '<div class="minis">' + miniHTML(pv[0], pv[1], false) + miniHTML(nx[0], nx[1], false) + '</div>';
+  }
+  if (mEv.length) side += '<section class="box"><h3>Hari libur &amp; penting</h3><ul class="lst">' +
+    mEv.map(r => '<li><b class="dd">' + rangeText(r, false) + '</b><span class="t-' + r.type + '">' + esc(r.name) + '</span></li>').join('') + '</ul></section>';
+  if (mMine.length) side += '<section class="box"><h3>Ulang tahun &amp; acara</h3><ul class="lst">' + mMine.map(e => mineLi(e, true, false)).join('') + '</ul></section>';
+  if (S.lines) side += '<section class="notes box"><h3>Catatan</h3><div class="ln"></div></section>';
+  const hijriHead = S.hijriHead ? '<div class="hh"><small>Hijriyah</small><b>' + esc(hijriMonthLabel(c.starts, y, m)) + '</b></div>' : '';
+  return '<header class="head"><div class="ht"><h2>' + BULAN[m - 1] + '</h2><span class="yr">' + y + '</span></div>' + hijriHead + '</header>' +
+    '<div class="cal" style="--rows:' + rows + '">' + wdh + cells + '</div>' +
+    '<aside class="side" data-fit="daftar samping">' + side + '</aside>' +
+    '<footer class="foot"><span class="fl">' + esc(S.footer) + '</span><span class="legend">' + legendHTML(y) + '</span></footer>';
+}
+function yearInner(y) {
+  const c = ctxFor(y);
+  let mins = '';
+  for (let m = 1; m <= 12; m++) mins += miniHTML(y, m, true);
+  const merged = mergeRanges(c.ev);
+  let lists = '';
+  if (merged.length) lists += '<section class="ybox"><h3>Hari libur &amp; penting</h3><ul data-fit="daftar tahunan">' +
+    merged.map(r => '<li><b>' + rangeText(r, true) + '</b><span class="t-' + r.type + '">' + esc(r.name) + '</span></li>').join('') + '</ul></section>';
+  if (c.mine.length) lists += '<section class="ybox mine"><h3>Ulang tahun &amp; acara</h3><ul data-fit="daftar ulang tahun">' +
+    c.mine.map(e => mineLi(e, true, true)).join('') + '</ul></section>';
+  const title = S.title.trim() || 'Kalender ' + y;
+  return '<header class="yhead"><div class="y">' + y + '</div><div class="t"><b>' + esc(title) + '</b>' +
+    (S.hijriHead ? '<span>Tahun Hijriyah ' + esc(hijriYearSpan(c.starts, y)) + '</span>' : '') + '</div></header>' +
+    '<div class="ymonths">' + mins + '</div>' +
+    (lists ? '<div class="ylists' + (merged.length && c.mine.length ? '' : ' one') + '">' + lists + '</div>' : '') +
+    '<footer class="foot"><span class="fl">' + esc(S.footer) + '</span><span class="legend">' + legendHTML(y) + '</span></footer>';
+}
+function coverInner(y) {
+  const c = ctxFor(y), t = S.title.trim(), st = S.subtitle.trim();
+  const ph = IMG.photo ? '<img class="phimg" alt="" src="' + IMG.photo + '" style="object-fit:' + (S.photoFit === 'contain' ? 'contain' : 'cover') + ';object-position:' + S.photoX + '% ' + S.photoY + '%;transform:scale(' + (S.photoZoom / 100) + ');transform-origin:' + S.photoX + '% ' + S.photoY + '%">' : '';
+  const sh = S.photoShade, pst = IMG.photo ? ' style="--sh-t:' + Math.round(sh * 0.35) + '%;--sh-b:' + Math.min(96, Math.round(sh * 1.15)) + '%"' : '';
+  return '<div class="panel2' + (IMG.photo ? ' photo' : '') + '"' + pst + '>' + ph + '<div class="ctop">' + (IMG.logo ? '<img class="logo" alt="" src="' + IMG.logo + '">' : '<span></span>') +
+    (IMG.photo ? '<div class="ctr"><span class="kal">Kalender</span><span class="yrsm">' + y + '</span></div>' : '<span class="kal">Kalender</span>') + '</div>' +
+    (IMG.photo ? '<div class="cmid"></div>' : '<div class="cmid"><div class="big">' + y + '</div></div>') +
+    '<div class="cbot"><div><h2>' + esc(t || 'Kalender ' + y) + '</h2><p>' + esc(st || 'Hari libur nasional · Hijriyah · Catatan keluarga') + '</p>' +
+    (S.footer.trim() ? '<div class="cfoot">' + esc(S.footer) + '</div>' : '') + '</div>' +
+    (S.showHijri || S.hijriHead ? '<div class="cmeta"><small>Tahun Hijriyah</small><b>' + esc(hijriYearSpan(c.starts, y)) + '</b></div>' : '') + '</div></div>';
+}
+
+/* ---------- Render ---------- */
+let rt = null;
+function schedule() { clearTimeout(rt); rt = setTimeout(render, 40); }
+function render() {
+  CTX = {};
+  const y = S.year, d = dims(), parts = [];
+  if (S.cover) parts.push({ label: 'Sampul', cls: 'cv', inner: coverInner(y) });
+  if (S.layout === 'tahunan') parts.push({ label: 'Tahun ' + y, cls: 'yr-sheet', inner: yearInner(y) });
+  else for (let m = 1; m <= 12; m++) parts.push({ label: BULAN3[m - 1], cls: 'mo', inner: monthInner(y, m) });
+  PAGE = Math.max(0, Math.min(PAGE, parts.length - 1));
+  const stage = $('#stage');
+  stage.className = 'stage f-' + S.font + (S.ink ? ' ink' : '');
+  stage.style.cssText = '--pw:' + d.w + 'mm;--ph:' + d.h + 'mm;--s:' + d.s.toFixed(4) + ';' + themeVars();
+  stage.innerHTML = parts.map((p, i) => '<section class="sheet ' + p.cls + (d.l ? ' land' : ' portrait') + (i === PAGE ? ' active' : '') + '" data-label="' + esc(p.label) + '">' + p.inner + '</section>').join('');
+  $('#tabs').innerHTML = parts.map((p, i) => '<button class="tab" role="tab" type="button" data-i="' + i + '" aria-selected="' + (i === PAGE) + '">' + esc(p.label) + '</button>').join('');
+  $('#pageStyle').textContent = '@page{size:' + d.w + 'mm ' + d.h + 'mm;margin:0}';
+  $('#coverFields').hidden = !S.cover;
+  $('#logoClear').hidden = !IMG.logo;
+  $('#photoClear').hidden = !IMG.photo;
+  $('#photoOpts').hidden = !IMG.photo;
+  $('#vZoom').textContent = S.photoZoom + '%'; $('#vX').textContent = S.photoX + '%'; $('#vY').textContent = S.photoY + '%'; $('#vSh').textContent = S.photoShade + '%';
+  $$('#yearChips .chip').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.y) === S.year)));
+  updateHol(ctxFor(y), y);
+  fitZoom();
+  const ready = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+  ready.then(() => setTimeout(() => { fitLists(); checkFit(); }, 80));
+}
+function fitZoom() {
+  const wrap = $('#stageWrap'), d = dims(), avail = wrap.clientWidth - 24;
+  if (avail <= 0) return;
+  const z = Math.max(0.2, Math.min(1.6, avail / (d.w * 96 / 25.4)));
+  $('#stage').style.setProperty('--z', z.toFixed(4));
+}
+function fitLists() {
+  $$('.stage .ybox ul').forEach(ul => {
+    const mine = ul.parentElement.classList.contains('mine'), port = !!ul.closest('.portrait');
+    const base = mine ? 1 : (port ? 2 : 3), maxc = mine ? 2 : base + 2;
+    ul.style.columns = ''; ul.style.fontSize = '';
+    const fits = () => ul.scrollWidth <= ul.clientWidth + 1 && ul.scrollHeight <= ul.clientHeight + 1;
+    if (fits()) return;
+    const scales = [1, 0.9, 0.8, 0.7, 0.62];
+    for (const sc of scales) {
+      for (let cols = base; cols <= maxc; cols++) {
+        ul.style.columns = cols; ul.style.fontSize = 'calc(var(--u)*' + (2.4 * sc).toFixed(3) + ')';
+        if (fits()) return;
+      }
+    }
+  });
+}
+function checkFit() {
+  const issues = [];
+  $$('.stage .sheet').forEach(sh => {
+    const bad = [];
+    $$('[data-fit]', sh).forEach(el => { if (el.scrollHeight - el.clientHeight > 2 || el.scrollWidth - el.clientWidth > 2) bad.push(el.dataset.fit + ' terpotong'); });
+    const full = $$('.cell', sh).filter(c => c.scrollHeight - c.clientHeight > 2).length;
+    if (full) bad.push(full + ' kotak tanggal penuh');
+    if (bad.length) issues.push(sh.dataset.label + ' (' + bad.join(', ') + ')');
+  });
+  const w = $('#warn');
+  if (issues.length) {
+    w.hidden = false;
+    w.innerHTML = '<b>Sebagian teks tidak muat:</b> ' + esc(issues.slice(0, 6).join('; ')) + (issues.length > 6 ? '; dan ' + (issues.length - 6) + ' halaman lain' : '') +
+      '. Coba kertas yang lebih besar, matikan pasaran atau hari peringatan, atau persingkat nama catatan. Isi lengkap tetap ada di daftar samping.';
+  } else w.hidden = true;
+}
+function updateHol(c, y) {
+  const off = hasOfficial(y), st = $('#holStatus');
+  st.className = 'status' + (off ? '' : ' est');
+  st.innerHTML = off
+    ? '<div><b>Tahun ' + y + ': data resmi SKB 3 Menteri</b>Libur nasional dan cuti bersama sesuai keputusan pemerintah.</div>'
+    : '<div><b>Tahun ' + y + ': tanggal perkiraan</b>Belum ada SKB yang tercatat di aplikasi untuk tahun ini. Libur keagamaan dihitung dari kalender Hijriyah (bisa selisih 1 hari) dan diberi tanda *. Nyepi, Waisak, dan cuti bersama belum tercakup, tambahkan manual.</div>';
+  const merged = mergeRanges(c.ev);
+  $('#holList').innerHTML = merged.length
+    ? merged.map(r => '<li><b>' + rangeText(r, true) + '</b><span class="k-' + r.type + '">' + esc(r.name) + '</span></li>').join('')
+    : '<li><span></span><span class="hint">Tidak ada tanggal yang dipilih.</span></li>';
+}
+
+/* ---------- Pengaturan ---------- */
+function syncInputs() {
+  $$('[data-k]').forEach(el => {
+    const k = el.dataset.k, v = S[k];
+    if (el.type === 'checkbox') el.checked = !!v;
+    else if (el.type === 'radio') el.checked = String(v) === el.value;
+    else if (k === 'custom') el.value = v || (THEMES[S.theme] || THEMES.samudra).primary;
+    else el.value = v;
+  });
+  $$('#themeGrid .tsw').forEach(b => b.setAttribute('aria-checked', String(b.dataset.t === S.theme)));
+}
+function onField(e) {
+  const t = e.target, k = t.dataset && t.dataset.k;
+  if (!k) return;
+  let v;
+  if (t.type === 'checkbox') v = t.checked;
+  else if (t.type === 'radio') { if (!t.checked) return; v = t.value; }
+  else v = t.value;
+  if (NUMK.has(k)) {
+    v = Number(v);
+    if (!isFinite(v)) return;
+    if (k === 'year') {
+      if (e.type === 'input' && String(t.value).length < 4) return;
+      v = Math.min(2100, Math.max(1950, Math.round(v)));
+      if (e.type === 'change') t.value = v;
+    }
+  }
+  S[k] = v;
+  if (k === 'custom') S.custom = String(v);
+  save();
+  schedule();
+}
+function buildThemes() {
+  $('#themeGrid').innerHTML = Object.keys(THEMES).map(id => {
+    const T = THEMES[id];
+    return '<button class="tsw" type="button" role="radio" aria-checked="false" data-t="' + id + '"><i style="background:linear-gradient(90deg,' + T.primary + ' 68%,' + T.accent + ' 68%)"></i>' + esc(T.n) + '</button>';
+  }).join('');
+}
+
+/* ---------- Catatan tanggal ---------- */
+function renderEntries() {
+  const sorted = ENT.slice().sort((a, b) => a.m - b.m || a.d - b.d || a.name.localeCompare(b.name, 'id'));
+  $('#entList').innerHTML = sorted.length ? sorted.map(e => {
+    const meta = TYPE_LBL[e.type] + (e.y ? (e.yearly ? ' · ' + (e.type === 'bday' ? 'lahir ' : '') + e.y : ' · hanya ' + e.y) : (e.yearly ? '' : ''));
+    return '<li class="erow"><span class="edate">' + e.d + ' ' + BULAN3[e.m - 1] + '</span><span><span class="ename">' + esc(e.name) + '</span>' + (e.ex ? '<span class="badge">contoh</span>' : '') +
+      '<br><span class="emeta">' + esc(meta) + '</span></span><span class="eact"><button class="btn sm" type="button" data-act="edit" data-id="' + esc(e.id) + '">Ubah</button>' +
+      '<button class="btn sm danger" type="button" data-act="del" data-id="' + esc(e.id) + '" aria-label="Hapus ' + esc(e.name) + '">Hapus</button></span></li>';
+  }).join('') : '<li class="empty">Belum ada catatan. Tambahkan ulang tahun keluarga, tanggal pernikahan, atau jadwal penting usaha.</li>';
+  $('#entCount').textContent = ENT.length;
+  $('#exNote').hidden = !ENT.some(e => e.ex);
+}
+function syncEntryForm(resetYearly) {
+  const t = $('#eType').value;
+  $('#eYearLbl').textContent = t === 'bday' ? 'Tahun lahir' : t === 'anniv' ? 'Tahun menikah' : 'Tahun';
+  $('#eYear').placeholder = t === 'bday' ? '1990 (opsional)' : t === 'anniv' ? '2010 (opsional)' : String(S.year);
+  if (resetYearly) $('#eYearly').checked = t !== 'event';
+}
+function resetEntryForm() {
+  EDIT = null;
+  $('#eName').value = ''; $('#eDay').value = ''; $('#eYear').value = '';
+  $('#eSave').textContent = 'Tambah catatan';
+  $('#eCancel').hidden = true;
+  syncEntryForm(true);
+}
+function setMsg(id, text, err) { const m = $(id); m.textContent = text; m.className = 'msg' + (err ? ' err' : ''); }
+function afterEntries() { save(); renderEntries(); schedule(); }
+function validEntry(o) {
+  return o && typeof o.name === 'string' && o.name.trim() && TYPE_LBL[o.type] && Number.isInteger(o.m) && o.m >= 1 && o.m <= 12 &&
+    Number.isInteger(o.d) && o.d >= 1 && o.d <= dim(2024, o.m);
+}
+
+/* ---------- Gambar ---------- */
+function readImg(file, max, type, cb) {
+  const fr = new FileReader();
+  fr.onload = () => {
+    const im = new Image();
+    im.onload = () => {
+      const sc = Math.min(1, max / Math.max(im.width, im.height)), cv = document.createElement('canvas');
+      cv.width = Math.max(1, Math.round(im.width * sc)); cv.height = Math.max(1, Math.round(im.height * sc));
+      const g = cv.getContext('2d');
+      if (type === 'image/jpeg') { g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height); }
+      g.drawImage(im, 0, 0, cv.width, cv.height);
+      cb(cv.toDataURL(type, 0.9));
+    };
+    im.onerror = () => cb(null);
+    im.src = fr.result;
+  };
+  fr.onerror = () => cb(null);
+  fr.readAsDataURL(file);
+}
+
+/* ---------- Cetak ---------- */
+function doPrint(one) {
+  if (framed) return;
+  document.body.dataset.print = one ? 'one' : 'all';
+  const go = () => setTimeout(() => window.print(), 60);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(go); else go();
+}
+
+/* ---------- Mulai ---------- */
+function init() {
+  load();
+  buildThemes();
+  $('#eMonth').innerHTML = BULAN.map((n, i) => '<option value="' + (i + 1) + '">' + n + '</option>').join('');
+  const ys = [DEFYEAR - 1, DEFYEAR, DEFYEAR + 1];
+  $('#yearChips').innerHTML = ys.map(v => '<button class="chip" type="button" data-y="' + v + '" aria-pressed="false">' + v + '</button>').join('');
+  syncInputs();
+  syncEntryForm(true);
+  renderEntries();
+
+  const panel = $('#panel');
+  panel.addEventListener('input', onField);
+  panel.addEventListener('change', onField);
+  $('#yearChips').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; S.year = Number(b.dataset.y); $('#year').value = S.year; save(); schedule(); });
+  $('#themeGrid').addEventListener('click', e => { const b = e.target.closest('.tsw'); if (!b) return; S.theme = b.dataset.t; S.custom = ''; syncInputs(); save(); schedule(); });
+  $('#photoReset').addEventListener('click', () => { S.photoZoom = 100; S.photoX = 50; S.photoY = 50; S.photoShade = 80; S.photoFit = 'cover'; syncInputs(); save(); schedule(); });
+  $('#customReset').addEventListener('click', () => { S.custom = ''; syncInputs(); save(); schedule(); });
+
+  $('#logoFile').addEventListener('change', e => { const f = e.target.files[0]; if (!f) return; readImg(f, 900, 'image/png', u => { IMG.logo = u; schedule(); }); });
+  $('#photoFile').addEventListener('change', e => { const f = e.target.files[0]; if (!f) return; readImg(f, 3200, 'image/jpeg', u => { IMG.photo = u; schedule(); }); });
+  $('#logoClear').addEventListener('click', () => { IMG.logo = null; $('#logoFile').value = ''; schedule(); });
+  $('#photoClear').addEventListener('click', () => { IMG.photo = null; $('#photoFile').value = ''; schedule(); });
+
+  $('#eType').addEventListener('change', () => syncEntryForm(true));
+  const submitEntry = () => {
+    const name = $('#eName').value.trim(), type = $('#eType').value, d = parseInt($('#eDay').value, 10), m = parseInt($('#eMonth').value, 10);
+    const yv = $('#eYear').value.trim(), yearly = $('#eYearly').checked;
+    let y = yv === '' ? null : parseInt(yv, 10);
+    if (!name) { setMsg('#eMsg', 'Isi nama dulu.', true); $('#eName').focus(); return; }
+    if (!(d >= 1 && d <= 31) || !(m >= 1 && m <= 12) || d > dim(2024, m)) { setMsg('#eMsg', 'Tanggal tidak valid untuk bulan itu.', true); $('#eDay').focus(); return; }
+    if (y !== null && !(y >= 1900 && y <= 2200)) { setMsg('#eMsg', 'Tahun harus antara 1900 dan 2200.', true); $('#eYear').focus(); return; }
+    if (!yearly && y === null) y = S.year;
+    const item = { id: EDIT || uid(), name, type, d, m, y, yearly };
+    const editing = !!EDIT;
+    if (editing) { const i = ENT.findIndex(x => x.id === EDIT); if (i >= 0) ENT[i] = item; else ENT.push(item); } else ENT.push(item);
+    resetEntryForm();
+    const shows = item.yearly || item.y === S.year;
+    if (shows) {
+      PAGE = (S.cover ? 1 : 0) + (S.layout === 'bulanan' ? item.m - 1 : 0);
+      const where = S.layout === 'bulanan' ? 'halaman ' + BULAN[item.m - 1] : 'kalender tahunan';
+      setMsg('#eMsg', (editing ? 'Perubahan disimpan. ' : 'Catatan ditambahkan. ') + 'Pratinjau pindah ke ' + where + '.' +
+        (window.matchMedia('(max-width:920px)').matches ? ' Tekan tombol di bawah untuk melihatnya.' : ''), false);
+    } else {
+      setMsg('#eMsg', 'Tersimpan, tetapi tidak tampil di kalender ' + S.year + ' karena hanya berlaku untuk tahun ' + item.y + '. Centang "Ulangi tiap tahun" atau ubah tahunnya.', true);
+    }
+    afterEntries();
+    const narrow = window.matchMedia('(max-width:920px)').matches;
+    $('#eView').hidden = !(shows && narrow);
+    if (shows && !narrow) { const r = $('#stageWrap').getBoundingClientRect(); if (r.top < 0 || r.top > window.innerHeight * 0.6) $('#stageWrap').scrollIntoView({ block: 'start', behavior: 'smooth' }); }
+    else if (!shows) $('#eView').hidden = true;
+    $('#eName').focus();
+  };
+  $('#eView').addEventListener('click', () => setView('preview'));
+  $('#eSave').addEventListener('click', submitEntry);
+  $('#entryForm').addEventListener('keydown', ev => { if (ev.key === 'Enter' && ev.target.tagName === 'INPUT' && ev.target.type !== 'checkbox') { ev.preventDefault(); submitEntry(); } });
+  $('#eCancel').addEventListener('click', () => { resetEntryForm(); setMsg('#eMsg', '', false); });
+  $('#entList').addEventListener('click', e => {
+    const b = e.target.closest('button[data-act]');
+    if (!b) return;
+    const id = b.dataset.id, it = ENT.find(x => x.id === id);
+    if (!it) return;
+    if (b.dataset.act === 'del') { ENT = ENT.filter(x => x.id !== id); if (EDIT === id) resetEntryForm(); afterEntries(); return; }
+    EDIT = id;
+    $('#eName').value = it.name; $('#eType').value = it.type; $('#eDay').value = it.d; $('#eMonth').value = it.m;
+    $('#eYear').value = it.y || ''; syncEntryForm(false); $('#eYearly').checked = !!it.yearly;
+    $('#eSave').textContent = 'Simpan perubahan'; $('#eCancel').hidden = false;
+    setMsg('#eMsg', 'Mengubah "' + it.name + '".', false);
+    $('#eName').focus();
+  });
+  $('#exClear').addEventListener('click', () => { ENT = ENT.filter(x => !x.ex); afterEntries(); });
+  $('#bulkAdd').addEventListener('click', () => {
+    const r = parseBulk($('#bulk').value, S.year);
+    r.out.forEach(o => ENT.push(Object.assign({ id: uid() }, o)));
+    if (r.out.length) { $('#bulk').value = r.bad.join('\n'); afterEntries(); }
+    setMsg('#bulkMsg', r.out.length + ' catatan ditambahkan' + (r.bad.length ? ', ' + r.bad.length + ' baris dilewati (format tanggal tidak dikenali, ditinggalkan di kotak).' : '.'), r.bad.length > 0 && !r.out.length);
+  });
+  $('#bulkCopy').addEventListener('click', () => {
+    const txt = JSON.stringify(ENT.filter(x => !x.ex).map(x => ({ name: x.name, type: x.type, d: x.d, m: x.m, y: x.y, yearly: x.yearly })));
+    const ta = $('#bulk');
+    const fallback = () => { ta.value = txt; ta.focus(); ta.select(); setMsg('#bulkMsg', 'Cadangan ada di kotak. Salin manual (Ctrl+C).', false); };
+    try { navigator.clipboard.writeText(txt).then(() => setMsg('#bulkMsg', 'Cadangan disalin.', false), fallback); } catch (e) { fallback(); }
+  });
+  $('#bulkRestore').addEventListener('click', () => {
+    try {
+      const a = JSON.parse($('#bulk').value);
+      if (!Array.isArray(a)) throw new Error('bukan daftar');
+      const ok = a.filter(validEntry).map(o => ({ id: uid(), name: String(o.name).slice(0, 40), type: o.type, d: o.d, m: o.m, y: Number.isInteger(o.y) ? o.y : null, yearly: !!o.yearly }));
+      if (!ok.length) throw new Error('kosong');
+      ENT = ok; $('#bulk').value = ''; afterEntries();
+      setMsg('#bulkMsg', ok.length + ' catatan dipulihkan. Data lama diganti.', false);
+    } catch (e) { setMsg('#bulkMsg', 'Teks cadangan tidak dikenali. Tempel hasil "Salin cadangan" persis apa adanya.', true); }
+  });
+
+  $('#tabs').addEventListener('click', e => { const b = e.target.closest('.tab'); if (!b) return; PAGE = Number(b.dataset.i); selectPage(); });
+  $('#printOne').addEventListener('click', () => doPrint(true));
+  $('#printAll').addEventListener('click', () => doPrint(false));
+  window.addEventListener('afterprint', () => { document.body.dataset.print = 'all'; });
+  if (framed) { $('#printBtns').hidden = true; $('#frameNote').hidden = false; }
+
+  const setView = v => {
+    $('#app').dataset.view = v;
+    $('#mtSet').setAttribute('aria-selected', String(v === 'settings')); $('#mtPrev').setAttribute('aria-selected', String(v === 'preview'));
+    $('#mtSet').classList.toggle('primary', v === 'settings'); $('#mtPrev').classList.toggle('primary', v === 'preview');
+    if (v === 'preview') { fitZoom(); setTimeout(() => { fitLists(); checkFit(); }, 60); window.scrollTo(0, 0); }
+  };
+  $('#mtSet').addEventListener('click', () => setView('settings'));
+  $('#mtPrev').addEventListener('click', () => setView('preview'));
+
+  document.addEventListener('keydown', e => {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    const tg = e.target && e.target.tagName;
+    if (tg === 'INPUT' || tg === 'SELECT' || tg === 'TEXTAREA' || (e.target.closest && e.target.closest('#panel'))) return;
+    const n = $$('.stage .sheet').length;
+    if (e.key === 'ArrowRight' && PAGE < n - 1) { PAGE++; selectPage(); } else if (e.key === 'ArrowLeft' && PAGE > 0) { PAGE--; selectPage(); }
+  });
+  if (window.ResizeObserver) new ResizeObserver(() => fitZoom()).observe($('#stageWrap')); else window.addEventListener('resize', fitZoom);
+  render();
+}
+function selectPage() {
+  $$('.stage .sheet').forEach((s, i) => s.classList.toggle('active', i === PAGE));
+  $$('#tabs .tab').forEach((b, i) => { b.setAttribute('aria-selected', String(i === PAGE)); if (i === PAGE && b.scrollIntoView) b.scrollIntoView({ block: 'nearest', inline: 'center' }); });
+}
+init();
+
+</script></body></html>
